@@ -1,0 +1,24 @@
+version: "3.9"
+services:
+  api:
+    build: ./backend
+    ports: ["8000:8000"]
+    depends_on: [db, redis]
+  worker:
+    build: ./backend
+    command: celery -A worker.celery worker --loglevel=info
+    depends_on: [api, redis, db]
+  ui:
+    build: ./frontend
+    ports: ["8501:8501"]
+    depends_on: [api]
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_PASSWORD: cloudtasker
+      POSTGRES_USER: cloudtasker
+      POSTGRES_DB: cloudtasker
+    ports: ["5432:5432"]
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
